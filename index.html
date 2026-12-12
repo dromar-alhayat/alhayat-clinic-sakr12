@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عيادات الحياة - دكتور عمر | حجز المواعيد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --primary: #0d7a6f;
+      --primary-dark: #095c54;
+      --primary-light: #e6f4f1;
+      --accent: #10b981;
+      --bg: #f4f8f7;
+      --card: #ffffff;
+      --text: #162a28;
+      --muted: #5a706d;
+      --border: #dce8e5;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 10px 30px rgba(13, 122, 111, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #073f3a 0%, #0d7a6f 55%, #129487 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      cursor: pointer;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .orbit-wrap {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px dashed rgba(255, 255, 255, 0.45);
+      animation: spin 6s linear infinite;
+    }
+
+    .orbit-ring-2 {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: #a7f3d0;
+      border-right-color: #ffffff;
+      animation: spinReverse 3.2s linear infinite;
+    }
+
+    .splash-badge {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+      animation: pulsePop 1.4s ease-in-out infinite alternate;
+    }
+
+    .splash-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      animation: rotateInText 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .splash-sub {
+      margin-top: 8px;
+      font-size: 1.05rem;
+      color: #d1fae5;
+      font-weight: 600;
+    }
+
+    .splash-hint {
+      margin-top: 22px;
+      font-size: 0.82rem;
+      opacity: 0.75;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pulsePop {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.06); }
+    }
+
+    @keyframes rotateInText {
+      0% { opacity: 0; transform: scale(0.75) rotate(-8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #095c54 0%, #0d7a6f 100%);
+      color: #fff;
+      padding: 20px 16px 28px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 8px 24px rgba(9, 92, 84, 0.18);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .doc-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: #d1fae5;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-wa {
+      background: #25d366;
+      color: #fff;
+    }
+    .btn-wa:hover { background: #1ebe5d; }
+
+    .btn-call {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .btn-call:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 1rem;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary-light); }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: -14px auto 40px;
+      padding: 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+
+    .card-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fbfdfd;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 122, 111, 0.12);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    /* Time Slots */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .slot-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .slot-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .slot-btn:disabled {
+      background: #f1f5f4;
+      color: #9ca3af;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    /* Info Box */
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      font-size: 0.9rem;
+    }
+
+    .info-item strong {
+      display: block;
+      color: var(--primary-dark);
+      font-size: 0.92rem;
+    }
+
+    /* Confirmation Card */
+    #confirmationBox {
+      display: none;
+      margin-top: 18px;
+      border: 2px solid var(--accent);
+      background: #f0fdf4;
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    #confirmationBox.show {
+      display: block;
+    }
+
+    .confirm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .ref-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .email-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .status-ok { background: #dcfce7; color: #166534; }
+    .status-warn { background: #fef3c7; color: #92400e; }
+
+    .confirm-details {
+      font-size: 0.9rem;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #d1fae5;
+      margin-bottom: 14px;
+    }
+
+    .confirm-details p { margin-bottom: 4px; }
+
+    .confirm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Hidden Admin Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .booking-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge-status {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .st-pending { background: #fef3c7; color: #92400e; }
+    .st-confirmed { background: #dcfce7; color: #166534; }
+    .st-cancelled { background: #fee2e2; color: #991b1b; }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 32px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الترحيب المتحركة -->
+  <div id="splash" onclick="hideSplash()" title="اضغط للدخول">
+    <div class="orbit-wrap">
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring-2"></div>
+      <div class="splash-badge">🩺</div>
+    </div>
+    <div class="splash-title">أهلاً بك في عيادات الحياة</div>
+    <div class="splash-sub">دكتور عمر — حجز المواعيد السريع</div>
+    <div class="splash-hint">اضغط في أي مكان للمتابعة</div>
+  </div>
+
+  <!-- الهيدر -->
+  <header>
+    <div class="header-inner">
+      <div class="brand" id="brandTrigger" title="عيادات الحياة">
+        <div class="brand-icon">💚</div>
+        <div>
+          <h1>
+            <span id="uiClinicName">عيادات الحياة</span>
+            <span class="doc-pill" id="uiDoctorName">دكتور عمر</span>
+          </h1>
+          <p id="uiHours">مواعيد العمل: السبت - الخميس (10:00 ص - 9:00 م)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a id="headerWaBtn" class="btn btn-wa" href="https://wa.me/201140102838" target="_blank" rel="noopener">
+          💬 واتساب العيادة
+        </a>
+        <a id="headerCallBtn" class="btn btn-call" href="tel:01140102838">
+          📞 01140102838
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main>
+    <div class="grid">
+      <!-- نموذج الحجز -->
+      <section class="card">
+        <h2 class="card-title">احجز موعدك الآن</h2>
+        <p class="card-sub">املأ البيانات التالية ليصل طلب الحجز فوراً إلى عيادات الحياة ودكتور عمر.</p>
+
+        <form id="bookingForm">
+          <div class="form-row">
+            <div class="field">
+              <label for="patientName">الاسم الكامل للمريض *</label>
+              <input type="text" id="patientName" required placeholder="مثال: أحمد محمود علي" />
+            </div>
+            <div class="field">
+              <label for="patientPhone">رقم الهاتف / واتساب *</label>
+              <input type="tel" id="patientPhone" required placeholder="01xxxxxxxxx" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="visitType">نوع الكشف / الزيارة *</label>
+              <select id="visitType" required>
+                <option value="كشف جديد">كشف جديد</option>
+                <option value="متابعة / استشارة">متابعة / استشارة</option>
+                <option value="حالة عاجلة">حالة عاجلة</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="appointmentDate">تاريخ الموعد *</label>
+              <input type="date" id="appointmentDate" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>اختر الوقت المناسب *</label>
+            <div class="slots-grid" id="slotsGrid"></div>
+            <input type="hidden" id="appointmentTime" required />
+          </div>
+
+          <div class="field">
+            <label for="notes">ملاحظات إضافية (اختياري)</label>
+            <textarea id="notes" placeholder="اكتب أي أعراض أو ملاحظات تود إبلاغ دكتور عمر بها..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            تأكيد وحجز الموعد الآن
+          </button>
+        </form>
+
+        <!-- بطاقة التأكيد الفورية -->
+        <div id="confirmationBox">
+          <div class="confirm-head">
+            <strong style="color:#166534; font-size:1.05rem;">✅ تم تسجيل طلب الحجز بنجاح</strong>
+            <span class="ref-badge" id="confirmRef">HYH-1001</span>
+          </div>
+          <div id="emailStatusBanner" class="email-status status-ok">
+            جاري إرسال إشعار الحجز تلقائياً إلى بريد العيادة...
+          </div>
+          <div class="confirm-details" id="confirmDetails"></div>
+          <div class="confirm-actions">
+            <a id="confirmWaLink" class="btn btn-wa" href="#" target="_blank" rel="noopener">
+              💬 تأكيد الحجز عبر واتساب العيادة
+            </a>
+            <button type="button" class="btn btn-outline" id="copyBookingBtn">
+              📋 نسخ تفاصيل الحجز
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- معلومات التواصل -->
+      <aside class="card">
+        <h2 class="card-title">معلومات العيادة</h2>
+        <p class="card-sub">تواصل معنا مباشرة في أي وقت لأي استفسار.</p>
+        <ul class="info-list">
+          <li class="info-item">
+            <span>👨‍⚕️</span>
+            <div>
+              <strong>الطبيب المعالج</strong>
+              دكتور عمر — عيادات الحياة
+            </div>
+          </li>
+          <li class="info-item">
+            <span>⏰</span>
+            <div>
+              <strong>مواعيد العمل</strong>
+              السبت - الخميس (10:00 ص - 9:00 م)
+            </div>
+          </li>
+          <li class="info-item">
+            <span>📞</span>
+            <div>
+              <strong>رقم الهاتف وواتساب</strong>
+              <span id="sidePhone">01140102838</span>
+            </div>
+          </li>
+          <li class="info-item">
+            <span>✉️</span>
+            <div>
+              <strong>تأكيد الحجز</strong>
+              بمجرد إرسال النموذج يصل إشعار فوري للعيادة، ويمكنك أيضاً التأكيد مباشرة عبر واتساب.
+            </div>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    جميع الحقوق محفوظة © عيادات الحياة — دكتور عمر
+  </footer>
+
+  <!-- لوحة الإدارة المخفية (لا تظهر للمرضى) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>لوحة إدارة عيادات الحياة (دكتور عمر)</h3>
+        <button class="close-btn" onclick="closeAdmin()">✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" id="tabBookingsBtn" onclick="switchAdminTab('bookings')">الحجوزات المسجلة</button>
+        <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">إعدادات العيادة و EmailJS</button>
+      </div>
+
+      <div id="adminBookingsTab">
+        <div id="bookingsList"></div>
+      </div>
+
+      <div id="adminSettingsTab" style="display:none;">
+        <div class="form-row">
+          <div class="field">
+            <label>اسم العيادة</label>
+            <input type="text" id="setClinicName" />
+          </div>
+          <div class="field">
+            <label>اسم الطبيب</label>
+            <input type="text" id="setDoctorName" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>رقم الهاتف / واتساب</label>
+            <input type="text" id="setPhone" />
+          </div>
+          <div class="field">
+            <label>بريد Gmail</label>
+            <input type="email" id="setEmail" />
+          </div>
+        </div>
+        <div class="field">
+          <label>مواعيد العمل</label>
+          <input type="text" id="setHours" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>EmailJS Public Key</label>
+            <input type="text" id="setPublicKey" />
+          </div>
+          <div class="field">
+            <label>Service ID</label>
+            <input type="text" id="setServiceId" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Template ID</label>
+          <input type="text" id="setTemplateId" />
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SETTINGS = {
+      clinicName: 'عيادات الحياة',
+      doctorName: 'دكتور عمر',
+      phone: '01140102838',
+      email: 'elsakromar15@gmail.com',
+      hours: 'مواعيد العمل: السبت - الخميس (10:00 ص - 9:00 م)',
+      publicKey: 'YUMS9Z2DYSeuQkOT7',
+      serviceId: 'service_gc9qz8g',
+      templateId: 'template_d4g54d5'
+    };
+
+    const TIME_SLOTS = [
+      '10:00 ص', '10:30 ص', '11:00 ص', '11:30 ص',
+      '12:00 م', '12:30 م', '01:00 م', '02:00 م',
+      '04:00 م', '05:00 م', '06:00 م', '07:00 م', '08:00 م'
+    ];
+
+    let settings = loadSettings();
+    let bookings = loadBookings();
+    let selectedSlot = '';
+    let lastBookingText = '';
+
+    function loadSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('alhayat_settings_v2'));
+        return saved ? { ...DEFAULT_SETTINGS, ...saved } : { ...DEFAULT_SETTINGS };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function loadBookings() {
+      try {
+        return JSON.parse(localStorage.getItem('alhayat_bookings_v2')) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function formatWaNumber(phone) {
+      let digits = (phone || '').replace(/\D/g, '');
+      if (digits.startsWith('01') && digits.length === 11) {
+        digits = '2' + digits;
+      }
+      return digits;
+    }
+
+    function applySettingsToUI() {
+      document.getElementById('uiClinicName').textContent = settings.clinicName;
+      document.getElementById('uiDoctorName').textContent = settings.doctorName;
+      document.getElementById('uiHours').textContent = settings.hours;
+      document.getElementById('sidePhone').textContent = settings.phone;
+      document.getElementById('headerCallBtn').href = 'tel:' + settings.phone;
+      document.getElementById('headerCallBtn').textContent = '📞 ' + settings.phone;
+      document.getElementById('headerWaBtn').href = 'https://wa.me/' + formatWaNumber(settings.phone);
+
+      if (window.emailjs && settings.publicKey) {
+        emailjs.init({ publicKey: settings.publicKey });
+      }
+    }
+
+    function hideSplash() {
+      document.getElementById('splash').classList.add('hide');
+    }
+
+    // إخفاء شاشة الترحيب تلقائياً بعد 2.3 ثانية
+    setTimeout(hideSplash, 2300);
+
+    // ضبط تاريخ اليوم كأقل تاريخ متاح
+    const dateInput = document.getElementById('appointmentDate');
+    const todayStr = new Date().toISOString().split('T')[0];
+    dateInput.min = todayStr;
+    dateInput.value = todayStr;
+
+    function renderSlots() {
+      const grid = document.getElementById('slotsGrid');
+      const currentDate = dateInput.value;
+      const bookedTimes = bookings
+        .filter(b => b.date === currentDate && b.status !== 'cancelled')
+        .map(b => b.time);
+
+      grid.innerHTML = '';
+      selectedSlot = '';
+      document.getElementById('appointmentTime').value = '';
+
+      TIME_SLOTS.forEach(time => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn';
+        btn.textContent = time;
+        if (bookedTimes.includes(time)) {
+          btn.disabled = true;
+          btn.title = 'هذا الموعد محجوز';
+        } else {
+          btn.onclick = () => {
+            document.querySelectorAll('.slot-btn').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            selectedSlot = time;
+            document.getElementById('appointmentTime').value = time;
+          };
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    dateInput.addEventListener('change', renderSlots);
+
+    // إرسال الحجز
+    document.getElementById('bookingForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!selectedSlot) {
+        alert('يرجى اختيار وقت الموعد أولاً.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري تسجيل الحجز وإرسال الإشعار...';
+
+      const bookingId = 'HYH-' + Math.floor(1000 + Math.random() * 9000);
+      const newBooking = {
+        id: bookingId,
+        name: document.getElementById('patientName').value.trim(),
+        phone: document.getElementById('patientPhone').value.trim(),
+        visitType: document.getElementById('visitType').value,
+        date: dateInput.value,
+        time: selectedSlot,
+        notes: document.getElementById('notes').value.trim() || 'لا توجد ملاحظات',
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+
+      bookings.unshift(newBooking);
+      localStorage.setItem('alhayat_bookings_v2', JSON.stringify(bookings));
+
+      // عرض بطاقة التأكيد
+      const confirmBox = document.getElementById('confirmationBox');
+      const statusBanner = document.getElementById('emailStatusBanner');
+      document.getElementById('confirmRef').textContent = newBooking.id;
+      document.getElementById('confirmDetails').innerHTML = `
+        <p><strong>المريض:</strong> ${newBooking.name}</p>
+        <p><strong>الهاتف:</strong> ${newBooking.phone}</p>
+        <p><strong>نوع الزيارة:</strong> ${newBooking.visitType}</p>
+        <p><strong>الموعد:</strong> ${newBooking.date} — ${newBooking.time}</p>
+        <p><strong>ملاحظات:</strong> ${newBooking.notes}</p>
+      `;
+
+      lastBookingText =
+        `حجز موعد جديد في ${settings.clinicName} (${settings.doctorName})
+` +
+        `رقم الحجز: ${newBooking.id}
+` +
+        `الاسم: ${newBooking.name}
+` +
+        `الهاتف: ${newBooking.phone}
+` +
+        `الزيارة: ${newBooking.visitType}
+` +
+        `التاريخ: ${newBooking.date}
+` +
+        `الوقت: ${newBooking.time}
+` +
+        `ملاحظات: ${newBooking.notes}`;
+
+      document.getElementById('confirmWaLink').href =
+        'https://wa.me/' + formatWaNumber(settings.phone) + '?text=' + encodeURIComponent(lastBookingText);
+
+      confirmBox.classList.add('show');
+      statusBanner.className = 'email-status status-ok';
+      statusBanner.textContent = '⏳ جاري إرسال إشعار الحجز تلقائياً إلى بريد العيادة...';
+
+      // إرسال الإيميل عبر EmailJS
+      try {
+        await emailjs.send(settings.serviceId, settings.templateId, {
+          booking_id: newBooking.id,
+          patient_name: newBooking.name,
+          patient_phone: newBooking.phone,
+          appointment_date: newBooking.date,
+          appointment_time: newBooking.time,
+          visit_type: newBooking.visitType,
+          notes: newBooking.notes,
+          email: settings.email
+        });
+        statusBanner.className = 'email-status status-ok';
+        statusBanner.textContent = '✅ تم إرسال إشعار الحجز تلقائياً إلى بريد العيادة بنجاح!';
+      } catch (err) {
+        statusBanner.className = 'email-status status-warn';
+        statusBanner.textContent = '⚠️ تم تسجيل الحجز، يرجى الضغط على زر واتساب أدناه للتأكيد الفوري مع العيادة.';
+      }
+
+      document.getElementById('bookingForm').reset();
+      dateInput.value = todayStr;
+      renderSlots();
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'تأكيد وحجز الموعد الآن';
+      confirmBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.getElementById('copyBookingBtn').addEventListener('click', () => {
+      if (!lastBookingText) return;
+      navigator.clipboard.writeText(lastBookingText).then(() => {
+        alert('تم نسخ تفاصيل الحجز بنجاح.');
+      });
+    });
+
+    // فتح لوحة الإدارة المخفية (5 نقرات على الشعار أو ?admin=1)
+    let tapCount = 0;
+    let tapTimer = null;
+    document.getElementById('brandTrigger').addEventListener('click', () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 3000);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openAdmin();
+      }
+    });
+
+    function openAdmin() {
+      document.getElementById('setClinicName').value = settings.clinicName;
+      document.getElementById('setDoctorName').value = settings.doctorName;
+      document.getElementById('setPhone').value = settings.phone;
+      document.getElementById('setEmail').value = settings.email;
+      document.getElementById('setHours').value = settings.hours;
+      document.getElementById('setPublicKey').value = settings.publicKey;
+      document.getElementById('setServiceId').value = settings.serviceId;
+      document.getElementById('setTemplateId').value = settings.templateId;
+      renderAdminBookings();
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function closeAdmin() {
+      document.getElementById('adminModal').classList.remove('open');
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById('adminBookingsTab').style.display = tab === 'bookings' ? 'block' : 'none';
+      document.getElementById('adminSettingsTab').style.display = tab === 'settings' ? 'block' : 'none';
+      document.getElementById('tabBookingsBtn').classList.toggle('active', tab === 'bookings');
+      document.getElementById('tabSettingsBtn').classList.toggle('active', tab === 'settings');
+    }
+
+    function renderAdminBookings() {
+      const container = document.getElementById('bookingsList');
+      if (!bookings.length) {
+        container.innerHTML = '<p style="text-align:center;color:#64748b;padding:20px;">لا توجد حجوزات مسجلة على هذا الجهاز بعد.</p>';
+        return;
+      }
+      container.innerHTML = bookings.map((b, i) => `
+        <div class="booking-item">
+          <div>
+            <strong>${b.name}</strong> (${b.id})<br/>
+            <small>${b.phone} • ${b.visitType} • ${b.date} (${b.time})</small>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="badge-status ${b.status === 'confirmed' ? 'st-confirmed' : b.status === 'cancelled' ? 'st-cancelled' : 'st-pending'}">
+              ${b.status === 'confirmed' ? 'مؤكد' : b.status === 'cancelled' ? 'ملغي' : 'قيد الانتظار'}
+            </span>
+            <button class="btn btn-outline" style="padding:5px 10px;font-size:0.8rem;" onclick="updateStatus(${i}, 'confirmed')">تأكيد</button>
+            <button class="btn btn-outline" style="padding:5px 10px;font-size:0.8rem;color:#dc2626;border-color:#dc2626;" onclick="updateStatus(${i}, 'cancelled')">إلغاء</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateStatus(index, status) {
+      bookings[index].status = status;
+      localStorage.setItem('alhayat_bookings_v2', JSON.stringify(bookings));
+      renderAdminBookings();
+      renderSlots();
+    }
+
+    function saveSettings() {
+      settings = {
+        clinicName: document.getElementById('setClinicName').value.trim() || DEFAULT_SETTINGS.clinicName,
+        doctorName: document.getElementById('setDoctorName').value.trim() || DEFAULT_SETTINGS.doctorName,
+        phone: document.getElementById('setPhone').value.trim() || DEFAULT_SETTINGS.phone,
+        email: document.getElementById('setEmail').value.trim() || DEFAULT_SETTINGS.email,
+        hours: document.getElementById('setHours').value.trim() || DEFAULT_SETTINGS.hours,
+        publicKey: document.getElementById('setPublicKey').value.trim() || DEFAULT_SETTINGS.publicKey,
+        serviceId: document.getElementById('setServiceId').value.trim() || DEFAULT_SETTINGS.serviceId,
+        templateId: document.getElementById('setTemplateId').value.trim() || DEFAULT_SETTINGS.templateId
+      };
+      localStorage.setItem('alhayat_settings_v2', JSON.stringify(settings));
+      applySettingsToUI();
+      alert('تم حفظ الإعدادات بنجاح.');
+      closeAdmin();
+    }
+
+    applySettingsToUI();
+    renderSlots();
+
+    if (new URLSearchParams(window.location.search).get('admin') === '1') {
+      openAdmin();
+    }
+  </script>
+</body>
+</html>
